@@ -1,0 +1,183 @@
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <numeric>
+using namespace std;
+
+// Declaración de vectores (arreglos unidimensionales)
+vector<int> pasosDiarios;
+vector<int> minutosActividad;
+vector<int> caloriasQuemadas;
+
+// Prototipos
+void mostrarMenu();
+void ingresarDatos();
+void insertarRegistro();
+void modificarRegistro();
+void buscarRegistro();
+void ordenarRegistros();
+void eliminarRegistro();
+void analisisEstadistico();
+
+// Función auxiliar para validación
+int leerEnteroNoNegativo(string mensaje) {
+    int x;
+    cout << mensaje;
+    while (!(cin >> x) || x < 0) {
+        cout << "Entrada inválida. Ingrese un número ≥ 0: ";
+        cin.clear();
+        cin.ignore(10000, '\n');
+    }
+    return x;
+}
+
+int main() {
+    int opcion;
+    do {
+        mostrarMenu();
+        cout << "Seleccione una opción: ";
+        cin >> opcion;
+        switch (opcion) {
+            case 1: ingresarDatos(); break;
+            case 2: insertarRegistro(); break;
+            case 3: modificarRegistro(); break;
+            case 4: buscarRegistro(); break;
+            case 5: ordenarRegistros(); break;
+            case 6: eliminarRegistro(); break;
+            case 7: analisisEstadistico(); break;
+            case 0: cout << "Saliendo del programa.\n"; break;
+            default: cout << "Opción inválida.\n";
+        }
+    } while (opcion != 0);
+    return 0;
+}
+
+void mostrarMenu() {
+    cout << "\n--- Menú de Gestión de Actividad Física ---\n";
+    cout << "1. Ingreso de datos\n";
+    cout << "2. Insertar registro\n";
+    cout << "3. Modificar registro\n";
+    cout << "4. Buscar registro\n";
+    cout << "5. Ordenar registros\n";
+    cout << "6. Eliminar registro\n";
+    cout << "7. Análisis estadístico\n";
+    cout << "0. Salir\n";
+}
+
+void ingresarDatos() {
+    int n;
+    cout << "¿Cuántos días desea registrar? ";
+    while (!(cin >> n) || n <= 0) {
+        cout << "Entrada inválida. Ingrese un entero positivo: ";
+        cin.clear();
+        cin.ignore(10000, '\n');
+    }
+
+    pasosDiarios.resize(n);
+    minutosActividad.resize(n);
+    caloriasQuemadas.resize(n);
+
+    for (int i = 0; i < n; i++) {
+        cout << "\nDía " << i+1 << ":\n";
+        pasosDiarios[i] = leerEnteroNoNegativo("Pasos: ");
+        minutosActividad[i] = leerEnteroNoNegativo("Minutos actividad: ");
+        caloriasQuemadas[i] = leerEnteroNoNegativo("Calorías quemadas: ");
+    }
+}
+
+void insertarRegistro() {
+    cout << "\n--- Insertar nuevo registro ---\n";
+    pasosDiarios.push_back(leerEnteroNoNegativo("Pasos: "));
+    minutosActividad.push_back(leerEnteroNoNegativo("Minutos: "));
+    caloriasQuemadas.push_back(leerEnteroNoNegativo("Calorías: "));
+    cout << "Registro agregado exitosamente.\n";
+}
+
+void modificarRegistro() {
+    int idx;
+    cout << "Índice del registro a modificar (0 a " << pasosDiarios.size()-1 << "): ";
+    cin >> idx;
+
+    if (idx < 0 || idx >= pasosDiarios.size()) {
+        cout << "Índice inválido.\n";
+        return;
+    }
+
+    cout << "\nModificando registro día " << idx+1 << ":\n";
+    pasosDiarios[idx] = leerEnteroNoNegativo("Nuevos pasos: ");
+    minutosActividad[idx] = leerEnteroNoNegativo("Nuevos minutos: ");
+    caloriasQuemadas[idx] = leerEnteroNoNegativo("Nuevas calorías: ");
+
+    cout << "Registro modificado.\n";
+}
+
+void buscarRegistro() {
+    int valor = leerEnteroNoNegativo("Buscar por pasos: ");
+    auto it = find(pasosDiarios.begin(), pasosDiarios.end(), valor);
+
+    if (it == pasosDiarios.end()) {
+        cout << "No se encontró registro con " << valor << " pasos.\n";
+    } else {
+        int idx = it - pasosDiarios.begin();
+        cout << "Encontrado en día " << idx+1 << ": "
+             << pasosDiarios[idx] << " pasos, "
+             << minutosActividad[idx] << " min, "
+             << caloriasQuemadas[idx] << " cal\n";
+    }
+}
+
+void ordenarRegistros() {
+    cout << "\nOrdenar por pasos (ascendente)...\n";
+
+    vector<int> orden(pasosDiarios.size());
+    iota(orden.begin(), orden.end(), 0);
+
+    sort(orden.begin(), orden.end(), [](int a, int b) {
+        return pasosDiarios[a] < pasosDiarios[b];
+    });
+
+    vector<int> p2, m2, c2;
+    for (int i : orden) {
+        p2.push_back(pasosDiarios[i]);
+        m2.push_back(minutosActividad[i]);
+        c2.push_back(caloriasQuemadas[i]);
+    }
+
+    pasosDiarios = p2;
+    minutosActividad = m2;
+    caloriasQuemadas = c2;
+
+    cout << "Registros ordenados.\n";
+}
+
+void eliminarRegistro() {
+    int idx;
+    cout << "Índice del registro a eliminar (0 a " << pasosDiarios.size()-1 << "): ";
+    cin >> idx;
+
+    if (idx < 0 || idx >= pasosDiarios.size()) {
+        cout << "Índice inválido.\n";
+        return;
+    }
+
+    pasosDiarios.erase(pasosDiarios.begin() + idx);
+    minutosActividad.erase(minutosActividad.begin() + idx);
+    caloriasQuemadas.erase(caloriasQuemadas.begin() + idx);
+
+    cout << "Registro eliminado.\n";
+}
+
+void analisisEstadistico() {
+    if (pasosDiarios.empty()) {
+        cout << "No hay datos para analizar.\n";
+        return;
+    }
+
+    double prom = accumulate(pasosDiarios.begin(), pasosDiarios.end(), 0.0) / pasosDiarios.size();
+    int maxPos = max_element(pasosDiarios.begin(), pasosDiarios.end()) - pasosDiarios.begin();
+    int minPos = min_element(pasosDiarios.begin(), pasosDiarios.end()) - pasosDiarios.begin();
+
+    cout << "\n--- Análisis Estadístico ---\n";
+    cout << "Promedio de pasos: " << prom << "\n";
+    cout << "Máximo de pasos: " << pasosDiarios[maxPos] << " (día " << maxPos+1 << ")\n";
+    cout << "Mínimo de pasos: " << pasosDiarios[minPos] << " (día " << minPos+1 << ")\n";
